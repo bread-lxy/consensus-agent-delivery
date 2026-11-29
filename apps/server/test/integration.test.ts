@@ -54,6 +54,12 @@ async function emptyTestDatabase() {
     "TRUNCATE research_events,research_entities,research_tasks,strategy_versions,strategy_evaluation_runs,app_sessions,app_users,app_settings RESTART IDENTITY CASCADE",
   );
   await repo.initialize();
+  await repo.pool.query(
+    await readFile(
+      new URL("../src/db/migrations/0002_multitenancy.sql", import.meta.url),
+      "utf8",
+    ),
+  );
   enqueued.length = 0;
   currentOwnerId = null;
 }

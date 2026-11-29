@@ -231,7 +231,10 @@
 
 .agent-network-event-label {
   fill: var(--muted, #747b73);
-  font: 600 10px/1 ui-sans-serif, system-ui, sans-serif;
+  font:
+    600 10px / 1 ui-sans-serif,
+    system-ui,
+    sans-serif;
   pointer-events: none;
 }
 
