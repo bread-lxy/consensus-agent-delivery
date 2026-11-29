@@ -14,7 +14,7 @@ Neon Free 当前提供无期限的免费入口、不要求信用卡，并按项�
 
 ## 创建 Render Web Service
 
-仓库已经包含 `render.yaml`。在 Render 中选择 **New → Blueprint**，连接 `bread-lxy/consensus-agent` 仓库和 `main` 分支。Blueprint 会使用仓库根目录的 `Dockerfile`、健康检查 `/api/health` 和 Free 计划。Render Web Service 必须监听 `0.0.0.0`；Blueprint 已设置 `HOST=0.0.0.0`，Render 会注入 `PORT`。详细规则见[Render Web Services 文档](https://render.com/docs/web-services)。
+仓库已经包含 `render.yaml`。在 Render 中选择 **New → Blueprint**，连接 `bread-lxy/consensus-agent-delivery` 仓库和 `main` 分支。Blueprint 会使用仓库根目录的 `Dockerfile`、健康检查 `/api/health` 和 Free 计划。Render Web Service 必须监听 `0.0.0.0`；Blueprint 已设置 `HOST=0.0.0.0`，Render 会注入 `PORT`。详细规则见[Render Web Services 文档](https://render.com/docs/web-services)。
 
 在 Render 服务的 Environment 中填写：
 
@@ -57,4 +57,5 @@ VITE_API_ORIGIN=https://consensus-agent.onrender.com
 Render 休眠期间首次请求可能需要等待启动。研究任务状态保存在 Neon，服务重启后由 PostgreSQL 队列恢复；用户应在任务页使用恢复操作。不要把来源原文目录当作长期备份，也不要在 Render Free 服务上依赖本地 SQLite 或本地上传文件。
 
 Render 免费计划适合当前无付费预算的团队验证和轻量使用。长时间连续研究、频繁 PDF 导出或高并发任务可能触发资源限制；出现这种情况时需要减少并发、拆分任务或升级服务计划。
+
 
