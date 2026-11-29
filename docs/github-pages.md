@@ -14,11 +14,17 @@ pnpm build:pages
 
 ```dotenv
 VITE_DEPLOYMENT=pages
-VITE_BASE_PATH=/consensus-agent/
-VITE_API_ORIGIN=https://agent.example.com
+VITE_BASE_PATH=/consensus-agent-delivery/
+VITE_API_ORIGIN=https://consensus-agent-v358.onrender.com
 ```
 
-配置 `VITE_API_ORIGIN` 后，所有用户直接连接该 HTTPS 服务地址。固定地址构建完成后，用户不需要填写服务器地址；没有配置时才会显示手动连接页面。
+交付仓库的 Pages workflow 默认使用 `https://consensus-agent-v358.onrender.com`。如果后端地址发生变化，可以在 GitHub 仓库 Settings → Secrets and variables → Actions → Variables 中设置 `VITE_API_ORIGIN` 覆盖默认值。固定地址构建完成后，用户不需要填写服务器地址；没有配置时才会显示手动连接页面。
+
+当前后端健康检查地址为：
+
+```text
+https://consensus-agent-v358.onrender.com/api/health
+```
 
 ## 后端允许的网页来源
 

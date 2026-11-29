@@ -44,6 +44,22 @@ docker compose --env-file .env -f docker-compose.prod.yml up -d --build
 
 云主机和 HTTPS 配置见[部署说明](docs/cloud-deployment.md)。GitHub Pages 构建见[Pages 说明](docs/github-pages.md)。
 
+## 已部署服务
+
+交付仓库的 GitHub Pages 构建默认连接以下后端：
+
+```text
+https://consensus-agent-v358.onrender.com
+```
+
+健康检查地址为：
+
+```text
+https://consensus-agent-v358.onrender.com/api/health
+```
+
+Pages workflow 允许通过 GitHub Actions 变量 `VITE_API_ORIGIN` 覆盖默认地址。后端迁移后只需更新该变量或修改 workflow 的默认值，不要把部署地址写入业务代码。
+
 ## 研究任务
 
 创建任务时写明研究问题、指标、地区、时间范围、信息截止时间和需要支持的决策。任务页面会显示研究计划、执行事件、已保存来源、论断、共识、非共识假设、复核问题和报告版本。

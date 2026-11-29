@@ -29,13 +29,13 @@ Blueprint 会自动生成 `MCP_SECRET` 和 `MODEL_SECRET`。用户自己的模�
 部署完成后得到类似下面的后端地址：
 
 ```text
-https://consensus-agent.onrender.com
+https://consensus-agent-v358.onrender.com
 ```
 
 先访问：
 
 ```text
-https://consensus-agent.onrender.com/api/health
+https://consensus-agent-v358.onrender.com/api/health
 ```
 
 返回 `{"status":"ok"}` 后，再配置 Pages。
@@ -45,7 +45,7 @@ https://consensus-agent.onrender.com/api/health
 在 GitHub 仓库 Settings → Secrets and variables → Actions → Variables 中设置：
 
 ```text
-VITE_API_ORIGIN=https://consensus-agent.onrender.com
+VITE_API_ORIGIN=https://consensus-agent-v358.onrender.com
 ```
 
 仓库的 `deploy-pages` workflow 会在 `main` 更新后构建 Pages。设置这个变量后，用户打开网页会直接访问 Render 后端，不再看到输入服务器地址的页面，也不需要在用户电脑安装 Codex 或启动本地脚本。

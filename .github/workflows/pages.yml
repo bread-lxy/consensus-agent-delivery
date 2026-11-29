@@ -29,7 +29,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @consensus/web build:pages
         env:
-          VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN }}
+          # Keep the delivery repository usable before an Actions variable is added.
+          # A repository variable can override this when the backend is moved.
+          VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN || 'https://consensus-agent-v358.onrender.com' }}
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:
