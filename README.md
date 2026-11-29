@@ -1,0 +1,108 @@
+# Consensus Agent
+
+Consensus Agent 是一个面向行业与公司研究的生产级 Agent。它从公开网页、公告、报告和其他可访问资料中保存可核验的证据，提取带样本边界的共识画像，并生成可以被后续事实验证的非共识假设。
+
+Agent 使用现有模型进行推理，不包含模型训练。模型负责选择检索方向和研究工具；服务端负责证据保存、数据完整性、共识统计、复核隔离、任务恢复和交付物版本管理。
+
+## 产品能力
+
+- 多源公开资料检索、网页和 PDF 解析、原文指纹与来源元数据保存。
+- 论断、数值口径、观点主体、指标、地区和时间范围的结构化记录。
+- 按具体命题统计共识，合并同一主体的重复观点，并展示样本边界和冲突观点。
+- 生成非共识假设，记录偏离的共识、证据、作用机制、最强反证、失败条件和验证日期。
+- 程序完整性检查与独立复核会话。复核只能读取已保存证据，不能修改研究记录。
+- 研究计划、用户追问、任务恢复、交付物快照和历史版本。
+- RSI 评估：对证据覆盖、引用正确性、共识边界、假设可证伪性和报告完整性进行评分，并通过固定任务集评估候选研究策略。
+- 账号隔离、模型提供商配置、REST API、SSE 事件流和 Markdown、JSON、CSV、PDF 导出。
+
+## 快速开始
+
+运行环境需要 Node.js 24、pnpm 11.25、PostgreSQL 17 和 Docker。复制 `.env.example` 为 `.env`，至少设置：
+
+```dotenv
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/consensus_agent
+MCP_SECRET=设置一个随机长字符串
+MODEL_SECRET=设置一个随机长字符串
+```
+
+安装依赖并启动开发服务：
+
+```powershell
+pnpm install
+pnpm build
+pnpm dev
+```
+
+服务端默认监听 `http://127.0.0.1:4311`，网页默认监听 `http://127.0.0.1:4310`。首次打开网页时创建工作区账号，再在“模型设置”中填写模型提供商和 API Key。密钥只在服务端加密保存，不会返回浏览器。
+
+生产环境使用 Docker Compose：
+
+```powershell
+Copy-Item .env.example .env
+docker compose --env-file .env -f docker-compose.prod.yml up -d --build
+```
+
+云主机和 HTTPS 配置见[部署说明](docs/cloud-deployment.md)。GitHub Pages 构建见[Pages 说明](docs/github-pages.md)。
+
+## 研究任务
+
+创建任务时写明研究问题、指标、地区、时间范围、信息截止时间和需要支持的决策。任务页面会显示研究计划、执行事件、已保存来源、论断、共识、非共识假设、复核问题和报告版本。
+
+共识只表示实际观察到的公开观点样本。每个命题分别计算主体数量和支持分布，转载媒体不会自动计作新的观点主体。非共识假设必须写清可验证条件；证据不足或主体无法确认时，系统保留该限制。
+
+研究完成后可以导出 Markdown、PDF、完整 JSON 和来源 CSV。JSON 保留来源、论断、实体关系、共识快照、假设和复核记录，适合审计与后续研究。
+
+完整操作步骤见[使用说明](docs/usage.md)，研究评估规则见[评估说明](docs/evaluation.md)。
+
+## API
+
+网页登录后，可以调用 `POST /api/auth/token` 获取当前账号的访问令牌。后续请求使用 `Authorization: Bearer <token>`。
+
+| 接口 | 作用 |
+| --- | --- |
+| `POST /api/research` | 创建研究任务 |
+| `GET /api/research/:id` | 读取任务和结构化研究记录 |
+| `GET /api/research/:id/evidence/:evidenceId` | 读取保存的来源原文 |
+| `GET /api/research/:id/events` | 订阅执行事件，支持 `Last-Event-ID` |
+| `POST /api/research/:id/messages` | 发送补充问题或研究指令 |
+| `POST /api/research/:id/cancel` | 取消任务 |
+| `POST /api/research/:id/resume` | 恢复任务 |
+| `GET /api/research/:id/export?format=pdf` | 导出报告 |
+| `POST /api/strategies/propose` | 生成候选研究策略 |
+| `POST /api/strategies/:id/evaluate` | 执行固定任务集评估 |
+| `GET /api/evaluations/:id` | 查看评估进度和结果 |
+| `POST /api/strategies/:id/activate` | 启用通过评估的策略 |
+
+## 工程结构
+
+```text
+apps/server/src/runtime/       模型协议、线程、回合和工具适配
+apps/server/src/sources/       公开来源下载、网络边界和文档解析
+apps/server/src/domain/        论断、共识、假设、评估和完整性规则
+apps/server/src/db/            PostgreSQL 持久化和迁移
+apps/server/src/engine.ts      持久任务、取消恢复、复核和修订
+apps/server/src/tools.ts       Agent 可调用的研究工具
+apps/server/src/strategies.ts  候选策略和固定任务集评估
+apps/server/src/app.ts         认证、REST、SSE 和导出接口
+apps/web/                      React 研究工作区
+packages/contracts/            前后端共享数据结构
+evals/                         RSI 任务定义和评估规范
+```
+
+## 检查与维护
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm build:pages
+pnpm ops doctor
+pnpm ops backup
+```
+
+运维、备份和恢复方法见[运维说明](docs/operations.md)。设计边界见[架构说明](docs/architecture.md)，验证方法和当前结果见[验证说明](docs/verification.md)。
+
+## 数据与凭据
+
+源码仓库不包含模型 API Key、数据库文件、原始来源文件、浏览器缓存或运行日志。生产环境必须使用独立的随机 `MCP_SECRET`、`MODEL_SECRET` 和数据库密码，并限制数据库和管理端口的公网访问。
