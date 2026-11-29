@@ -23,12 +23,9 @@ function string(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 function dataPath(value: string): string {
-  if (
-    !isAbsolute(value) ||
-    (process.platform === "win32" && !/^d:[\\/]/i.test(value))
-  ) {
+  if (!isAbsolute(value)) {
     throw new RpcError(
-      "Runtime data and working directories must be absolute paths on D:",
+      "Runtime data and working directories must be absolute paths",
       "INVALID_DATA_PATH",
     );
   }

@@ -352,7 +352,14 @@ export class ResearchEngine {
     );
     // Recover the small task/queue insertion window. Existing jobs are found by task group.
     for (const task of await this.repo.listTasks()) {
-      if (task.status === "queued") {
+      // Render may stop a free instance after idle time. A task that was
+      // running when the process disappeared must return to the durable queue
+      // when the service starts again.
+      if (
+        ["queued", "running", "interrupted", "waiting_provider"].includes(
+          task.status,
+        )
+      ) {
         const jobs = await this.boss.findJobs<ResearchJob>(queueName, {
           key: task.id,
         });

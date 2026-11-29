@@ -150,6 +150,7 @@ async function readyFixture(reviewScore = 4) {
   }));
   engine = new ResearchEngine(repo as unknown as Repository, options);
   await engine.start();
+  mock.queue.send.mockClear();
   const callback = mock.queue.work.mock.calls[0]?.[2] as (
     jobs: unknown[],
   ) => Promise<void>;

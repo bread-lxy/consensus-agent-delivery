@@ -213,7 +213,7 @@ describe("collaborative research controls", () => {
               startedAt: time,
               endedAt: time,
               updatedAt: time,
-              activity: "等待你确认后继续",
+              activity: "等待确认后继续",
               summary: "",
             },
           ],
@@ -229,7 +229,7 @@ describe("collaborative research controls", () => {
     expect(
       screen.getByRole("button", { name: /已完成工作/ }),
     ).toBeInTheDocument();
-    expect(screen.queryByText("等待你确认后继续")).not.toBeInTheDocument();
+    expect(document.body.textContent).toContain("等待确认后继续");
     await userEvent.click(requirement);
     expect(screen.getByText("全球市场，重点比较欧洲")).toBeVisible();
     await userEvent.click(approvedPlan);

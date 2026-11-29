@@ -7,6 +7,8 @@ afterEach(() => {
 
 describe("web origin configuration", () => {
   it("accepts exact additional HTTP(S) origins with surrounding list whitespace", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://test/test");
+    vi.stubEnv("MCP_SECRET", "config-origin-test-secret-012345678901234567");
     vi.stubEnv(
       "WEB_ORIGINS",
       " https://bread-lxy.github.io, http://localhost:4312 ",
@@ -27,6 +29,8 @@ describe("web origin configuration", () => {
     "https://name:password@bread-lxy.github.io",
     "ftp://bread-lxy.github.io",
   ])("rejects an origin that cannot be safely matched: %s", async (value) => {
+    vi.stubEnv("DATABASE_URL", "postgresql://test/test");
+    vi.stubEnv("MCP_SECRET", "config-origin-test-secret-012345678901234567");
     vi.stubEnv("WEB_ORIGINS", value);
     vi.resetModules();
     await expect(import("../src/config.js")).rejects.toThrow();

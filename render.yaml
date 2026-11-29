@@ -6,12 +6,15 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeployTrigger: commit
+    maxShutdownDelaySeconds: 300
     envVars:
       - key: HOST
         value: 0.0.0.0
       - key: DATA_DIR
         value: /tmp/consensus-agent
+      - key: PORT
+        value: "10000"
       - key: DATABASE_URL
         sync: false
       - key: WEB_ORIGIN
